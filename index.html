@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0b1116">
+<title>ROAM · 乡野驰行 2.0</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="inmenu">
+<div id="stage"></div><div class="lens"></div>
+<div id="touch" class="driving"><div><button data-code="KeyA" data-icon="left"></button><button data-code="KeyD" data-icon="right"></button></div><div><button data-code="Space">手刹</button><button data-code="KeyS">制动</button><button data-code="KeyW">油门</button></div></div>
+<div id="hud" class="driving">
+  <div id="topline"><b id="area"></b><span class="cut"></span><span id="meteo"></span></div>
+  <div class="tools" id="ontour"><button data-icon="camera" id="camButton" title="切换视角 C"></button><button data-icon="reset" id="returnButton" title="回到路面 R"></button><button data-icon="pause" id="pauseButton" title="旅程设置 Esc"></button></div>
+  <div id="nav"><canvas id="map" width="440" height="440"></canvas><div id="trip"></div></div>
+  <div id="instruments">
+   <div id="assistants"><span id="abs">ABS</span><span id="tcs">TCS</span><span id="esc">ESC</span><span id="roadStatus"></span></div>
+   <div class="readings"><div id="speed">0</div><span class="unit">KM/H</span><b id="gear">1</b></div>
+   <div id="tach"><div id="rpms"></div></div>
+   <div class="revs"><span id="engine"></span><span id="rpmText"></span></div>
+  </div>
+  <div id="hints"><kbd>W S</kbd> 油门 / 刹车 <kbd>A D</kbd> 转向 <kbd>C</kbd> 视角 <kbd>Esc</kbd> 菜单</div>
+  <div id="lap"></div>
+</div>
+<div id="toast" role="status"></div>
+<main class="menu">
+ <header>
+  <div class="logo"><svg viewBox="0 0 60 36" fill="currentColor"><path d="M0 34 18 2h8L8 34zm13 0L31 2h25L39 11h-6L20 34zm12 0 11-19h17L36 25l-5 9z"/></svg>ROAM</div>
+  <div class="word">乡野驰行</div><span class="version">2.0</span>
+ </header>
+ <div class="tools" id="utilities">
+  <button id="seat" aria-pressed="true" title="切换驾驶舱和跟车视角 K"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9.4"/><path d="M3 10q9-4 18 0M3 12q7 0 7.5 9m10.5-9q-7 0-7.5 9"/><circle cx="12" cy="12" r="2"/></svg><span id="viewText">驾驶舱</span><kbd>K</kbd></button>
+  <button data-icon="volume" id="sound" title="静音 / 开启声音 M" aria-label="声音"></button>
+  <button data-icon="help" id="help" title="操作指南" aria-label="操作指南"></button>
+  <button data-icon="fullscreen" id="full" title="全屏 F" aria-label="全屏"></button>
+ </div>
+ <section class="chooser">
+  <div class="make"><span id="make">PORSCHE</span><span id="count">01 / 02</span></div>
+  <div class="carrow"><h1 id="model">911 GT3 RS</h1>
+    <div class="arrows"><button id="prev" data-icon="left" title="上一辆车"></button><button id="next" data-icon="right" title="下一辆车"></button></div>
+  </div>
+  <p id="specs"></p>
+  <div class="divider"></div>
+  <div class="label">目的地</div>
+  <div class="choices" id="country">
+    <button data-val="0"><span class="flag uk"></span>英国<span class="sub">科茨沃尔德</span></button>
+    <button data-val="1"><span class="flag ch"></span>瑞士<span class="sub">伯尔尼高地</span></button>
+  </div>
+  <div class="label">季节</div>
+  <div class="choices" id="season">
+   <button data-val="0">春</button><button data-val="1">夏</button><button data-val="2">秋</button><button data-val="3">冬</button>
+  </div>
+  <div class="label">天气</div>
+  <div class="choices" id="weather">
+   <button data-val="0" data-icon="sun">晴朗</button><button data-val="1" data-icon="cloud">多云</button><button data-val="2" data-icon="rain">降雨</button><button data-val="3" data-icon="mist">浓雾</button><button data-val="4" data-icon="snow">飘雪</button>
+  </div>
+  <div class="timebar"><span data-icon="clock" id="clockReadout"></span><input id="hour" type="range" min="5.5" max="20" step=".1" value="15.8" aria-label="时间"><button class="toggle" id="auto" aria-pressed="false" title="行驶时自动改变时间、天气和季节">动态环境<i></i></button></div>
+  <button id="go"><span id="goText">开始漫游</span><span class="goarr" data-icon="long"></span><kbd>ENTER</kbd></button>
+ </section>
+ <div class="location" id="openAtlas" title="打开全图 B" role="button" tabindex="0">
+   <canvas id="outline" width="244" height="202"></canvas>
+   <div><small id="routeLine"></small><h2 id="region"></h2><div id="mileage"></div><span class="expandMap">全图与出发点 <kbd>B</kbd></span></div>
+ </div>
+ <div class="orbit" data-icon="orbit">拖动鼠标环视车辆</div>
+</main>
+<dialog id="atlas">
+ <button class="close" data-icon="close" id="closeMap" aria-label="关闭地图"></button>
+ <div class="eyebrow">ROAM &nbsp; / &nbsp; ROUTE MAP</div>
+ <h2 id="mapTitle"></h2>
+ <div class="atlasbody"><canvas id="atlasMap" width="1000" height="840" title="点击任意道路选点"></canvas>
+ <div class="atlasChoices"><p>点选地图上的路段或下方地点</p><div id="spots"></div>
+ <div id="chosenSpot"></div><button class="toggle" id="flipDir" aria-pressed="false">反向行驶<i></i></button><button id="jump">从这里出发</button></div></div>
+</dialog>
+<dialog id="guide">
+ <button class="close" data-icon="close" id="close" title="关闭"></button>
+ <div class="eyebrow">ROAM &nbsp; / &nbsp; DRIVER'S GUIDE</div>
+ <h2>操作指南</h2>
+ <div class="shortcuts">
+  <div><kbd>W</kbd> <kbd>S</kbd><span>油门 / 刹车，停稳后倒车</span></div>
+  <div><kbd>A</kbd> <kbd>D</kbd><span>向左 / 向右转向</span></div>
+  <div><kbd>Space</kbd><span>手刹</span></div>
+  <div><kbd>R</kbd><span>回到最近的道路</span></div>
+  <div><kbd>C</kbd><span>轮换五种驾驶视角</span></div>
+  <div><kbd>K</kbd><span>驾驶舱 / 跟车</span></div>
+  <div><kbd>H</kbd><span>隐藏 / 显示仪表</span></div>
+  <div><kbd>B</kbd><span>打开地图，任选出发点</span></div>
+  <div><kbd>T</kbd> <kbd>Y</kbd><span>切换天气 / 季节</span></div>
+  <div><kbd>V</kbd><span>切换车辆并停车</span></div>
+  <div><kbd>M</kbd> <kbd>F</kbd><span>声音 / 全屏</span></div>
+  <div><kbd>Esc</kbd><span>暂停与旅程设置</span></div>
+ </div>
+ <p>支持方向键与标准手柄。左摇杆转向，RT 加速，LT 制动，A 手刹，Y 换视角，X 回到道路。驾驶时按住鼠标拖动可环视，松开后回正。驾驶舱内滚轮调视野，按 Page Up / Page Down 调座高，Home 复位。</p>
+ <p>英国靠左、瑞士靠右。沿主路完整跑一圈会记录用时，也可以驶入岔路自由探索。动态环境开启后，每 90 秒变换天气，每 6 分钟更换季节，日照持续变化。</p>
+ <div class="setting"><button class="toggle" id="assist" aria-pressed="true">牵引力与车身稳定辅助<i></i></button><button id="quality">画质 · 高</button></div>
+</dialog>
+<div id="loading"><div class="logo">ROAM</div><div class="progress"></div><strong id="status">正在准备乡间公路</strong></div>
+<script src="three.min.js"></script>
+<script src="world.js"></script>
+<script src="media.js"></script>
+<script src="pipeline.js"></script>
+<script src="sky.js"></script>
+<script src="scenery.js"></script>
+<script src="carNext.js"></script>
+<script src="cockpit.js"></script>
+<script src="driver.js"></script>
+<script src="physics.js"></script>
+<script src="audio.js"></script>
+<script src="roads.js"></script>
+<script src="map.js"></script>
+<script src="droplets.js"></script>
+<script src="post.js"></script>
+<script src="game.js"></script>
+</body></html>
